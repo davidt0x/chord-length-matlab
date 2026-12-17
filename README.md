@@ -1,8 +1,8 @@
-# Angularly resolved chord length distributions in MATLAB
+# Chord length distributions and 2D lineal paths in MATLAB
 
 Historical reference implementation of the 2D and 3D chord length methods described in [Turner, Niezgoda & Kalidindi (2016)](https://doi.org/10.1088/0965-0393/24/7/075002). The MATLAB functions measure contiguous spans of a selected phase along lines through a binary image or volume. Three C++ MEX functions perform the inner scans.
 
-The six MATLAB files and three C++ files are unchanged from archives circulated in 2016. The exact revision used for each published figure has not been verified. This collection covers the chord length calculations. It omits the paper's datasets, plotting scripts, compiled binaries and the workflow for computing lineal path functions.
+The six MATLAB chord routines and three C++ sources are unchanged from archives circulated in 2016. The [2D lineal path example](#2d-lineal-path-function) uses a recovered worksheet and a new wrapper. The exact revision used for each published figure has not been verified. The datasets, compiled binaries and a 3D lineal path calculation are outside this collection.
 
 ## Build
 
@@ -46,6 +46,33 @@ assert(isequal(C,6*ones(20,1)))
 - **2D distribution.** `[D,L,params] = CalcFullDistribution(R)` bins the chords, weights by length, smooths and normalizes each angular column. The values in `L` give the length coordinates. Use inputs with a nonzero range of chord lengths.
 - **3D.** `ChordLength3D(M,azimuth,polar)` returns a vector of lengths for one direction in degrees. Polar angle is measured from dimension 3. The wrapper spaces ray starts two voxels apart on the entry faces, which explains the 20 chords through the 8 by 10 face above.
 - **Full sweep.** `[chords,az,pol] = FullChordLength3D(M)` returns 1,387 cells and their angles. It retains only lengths strictly greater than two voxels. `Full3DAngles()` gives the same grid without scanning. Azimuth varies fastest from 0° through 360° in 5° steps, with polar angles from 0° through 90° in 5° steps. The grid includes both azimuth endpoints and repeated directions at the pole.
+
+## 2D lineal path function
+
+After the build above, use `LinealPath2D` to measure the phase marked by ones. For the matrix around inclusions, pass `~inclusions` for a binary inclusion mask. The wrapper calls `ChordLength2D(phase,1,1,false)` to retain boundary chords and takes the first cell (0°, vertical). It uses the original image dimensions for normalization. The rotation method computes all 73 angles even though this example uses only the first.
+
+```matlab
+phase = logical([1 0 1; 1 1 0; 0 1 1; 0 1 1]);
+[L,z,worksheet] = LinealPath2D(phase);
+assert(isequal(z,0:3))
+assert(isequal(L,[8/12 4/9 1/6 0]))
+assert(isequal(worksheet,[8/9 4/6 1/3]))
+
+% Independent check of every vertical placement, including the edges
+for j = 1:numel(z)
+    hits = conv2(double(phase),ones(z(j)+1,1),'valid') == z(j)+1;
+    assert(L(j) == nnz(hits)/numel(hits))
+end
+```
+
+**Length conventions.** A segment of `k` consecutive pixels has endpoint separation `z = k-1`. A chord of `c` pixels contains `max(c-k+1,0)` such segments. For an image with `H` rows and `W` columns the numerator is the same in both calculations.
+
+| Output | Index | Denominator | Interpretation |
+| --- | --- | --- | --- |
+| `L` (new) | `z = 0:H-1` | `W*(H-z)` | All possible placements of `k = z+1` pixels. The first value is the phase fraction. |
+| `worksheet` (historical) | `k = 1:max(c)` | `W*(H-k)` | One fewer start per column. Values can exceed one and a full-height chord gives `Inf` at `k = H`. |
+
+**Historical sources.** [PlotClosedForm.m](CLD_2D/historical/PlotClosedForm.m) preserves the original worksheet, including its indexing and normalization. Running the entire worksheet requires two TIFFs and `ClosedFormCLD.m`, which are not included. The example above needs none of them. [ClosedFormLPF.m](CLD_2D/ClosedFormLPF.m) evaluates the analytical matrix-phase expression in equation (3) for equal-radius circles. For example, `ClosedFormLPF(16,0.182,0:100)` uses a radius of 16 pixels and a circle fraction of 0.182. The worksheet removes border-connected inclusions before taking the complement, then retains boundary-touching matrix chords. The wrapper measures the supplied phase directly.
 
 ## Paper
 
