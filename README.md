@@ -12,10 +12,10 @@ From the repository root, run these commands in MATLAB. The original MEX sources
 
 ```matlab
 if ~isfolder('build'), mkdir('build'), end
-mex -compatibleArrayDims -outdir build CLD_2D/GetChordsVertical.cpp
-mex -compatibleArrayDims -outdir build CLD_2D/ScanChord2DMEX.cpp
+mex -compatibleArrayDims -outdir build ChordLength2D/GetChordsVertical.cpp
+mex -compatibleArrayDims -outdir build ChordLength2D/ScanChord2DMEX.cpp
 mex -compatibleArrayDims -outdir build ChordLength3D/ScanChord3DMEX.cpp
-addpath(fullfile(pwd,'CLD_2D'), fullfile(pwd,'ChordLength3D'), fullfile(pwd,'build'))
+addpath(fullfile(pwd,'ChordLength2D'), fullfile(pwd,'ChordLength3D'), fullfile(pwd,'build'))
 ```
 
 Repeat the `addpath` line in each new session. The default 2D rotation method uses Image Processing Toolbox (`imrotate`). The optional distribution calculation uses Curve Fitting Toolbox (`smooth`). The full 3D sweep uses Parallel Computing Toolbox (`spmd`).
@@ -72,7 +72,7 @@ end
 | `L` (new) | `z = 0:H-1` | `W*(H-z)` | All possible placements of `k = z+1` pixels. The first value is the phase fraction. |
 | `worksheet` (historical) | `k = 1:max(c)` | `W*(H-k)` | One fewer start per column. Values can exceed one and a full-height chord gives `Inf` at `k = H`. |
 
-**Historical sources.** [PlotClosedForm.m](CLD_2D/historical/PlotClosedForm.m) preserves the original worksheet, including its indexing and normalization. Running the entire worksheet requires two TIFFs and `ClosedFormCLD.m`, which are not included. The example above needs none of them. [ClosedFormLPF.m](CLD_2D/ClosedFormLPF.m) evaluates the analytical matrix-phase expression in equation (3) for equal-radius circles. For example, `ClosedFormLPF(16,0.182,0:100)` uses a radius of 16 pixels and a circle fraction of 0.182. The worksheet removes border-connected inclusions before taking the complement, then retains boundary-touching matrix chords. The wrapper measures the supplied phase directly.
+**Historical sources.** [PlotClosedForm.m](ChordLength2D/historical/PlotClosedForm.m) preserves the original worksheet, including its indexing and normalization. Running the entire worksheet requires two TIFFs and `ClosedFormCLD.m`, which are not included. The example above needs none of them. [ClosedFormLPF.m](ChordLength2D/ClosedFormLPF.m) evaluates the analytical matrix-phase expression in equation (3) for equal-radius circles. For example, `ClosedFormLPF(16,0.182,0:100)` uses a radius of 16 pixels and a circle fraction of 0.182. The worksheet removes border-connected inclusions before taking the complement, then retains boundary-touching matrix chords. The wrapper measures the supplied phase directly.
 
 ## Paper
 
