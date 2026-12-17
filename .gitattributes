@@ -1,0 +1,6 @@
+# Preserve the historical source files byte for byte.
+*.m -text
+*.cpp -text
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
