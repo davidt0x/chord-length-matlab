@@ -50,3 +50,7 @@ assert(isequal(C,6*ones(20,1)))
 ## Paper
 
 David M. Turner, Stephen R. Niezgoda and Surya R. Kalidindi. [Efficient computation of the angularly resolved chord length distributions and lineal path functions in large microstructure datasets](https://doi.org/10.1088/0965-0393/24/7/075002). *Modelling and Simulation in Materials Science and Engineering* **24** (7), 075002 (2016).
+
+## License
+
+The source code and documentation in this repository are available under the [MIT License](LICENSE).
